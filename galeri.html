@@ -1,0 +1,229 @@
+<!DOCTYPE html><html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Galeri Desa — Input & Manajemen</title>
+  <style>
+    :root{--bg:#f4f7fb;--card:#ffffff;--accent:#186a6a;--muted:#6b7280;--success:#16a34a}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;background:var(--bg);color:#0f172a}
+    .container{max-width:1100px;margin:36px auto;padding:24px}
+    header{display:flex;align-items:center;gap:16px}
+    .logo{width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#2ba39b);display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:20px}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:6px 0 0;color:var(--muted)}.topbar{display:flex;gap:12px;align-items:center;margin-top:18px}
+.btn{background:var(--accent);color:#fff;border:none;padding:10px 14px;border-radius:10px;cursor:pointer;display:inline-flex;gap:8px;align-items:center}
+.btn.ghost{background:transparent;color:var(--accent);border:1px solid rgba(24,106,106,0.12)}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px;margin-top:20px}
+.card{background:var(--card);border-radius:12px;padding:12px;box-shadow:0 6px 18px rgba(6,10,15,0.06);display:flex;flex-direction:column;gap:10px}
+.media{height:150px;border-radius:8px;background:#e9eef0;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.media img,.media video{width:100%;height:100%;object-fit:cover}
+.meta{display:flex;justify-content:space-between;align-items:center}
+.meta .title{font-weight:600}
+.meta .date{font-size:12px;color:var(--muted)}
+.desc{font-size:13px;color:#334155}
+
+.actions{display:flex;gap:8px}
+.icon-btn{background:transparent;border:0;padding:8px;border-radius:8px;cursor:pointer}
+.icon-btn svg{width:18px;height:18px;display:block}
+
+/* Modal/Form */
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.5);display:none;align-items:center;justify-content:center;padding:18px}
+.modal{width:100%;max-width:720px;background:var(--card);border-radius:12px;padding:18px}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:13px;color:var(--muted);display:block;margin-bottom:6px}
+input[type="text"],select,textarea{width:100%;padding:10px;border-radius:8px;border:1px solid #e6eef0;font-size:14px}
+textarea{min-height:90px}
+
+.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+
+/* Empty */
+.empty{background:linear-gradient(180deg,#ffffff, #f8fafc);border-radius:12px;padding:40px;text-align:center;color:var(--muted);box-shadow:0 6px 18px rgba(6,10,15,0.04)}
+
+/* confirmation */
+.confirm{display:flex;gap:8px;align-items:center}
+
+@media (max-width:640px){.form-row{grid-template-columns:1fr} .media{height:140px}}
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">GAL</div>
+      <div>
+        <h1>Galeri Desa</h1>
+        <p class="lead">Simpan dokumentasi foto & video kegiatan desa. Semua data disimpan secara permanen di browser (localStorage).</p>
+      </div>
+    </header><div class="topbar">
+  <button class="btn" id="btnAdd"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Tambah Data</button>
+  <button class="btn ghost" id="btnClearAll">Hapus Semua</button>
+  <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+    <input id="search" placeholder="Cari judul atau deskripsi..." style="padding:10px;border-radius:10px;border:1px solid #e6eef0" />
+  </div>
+</div>
+
+<div id="grid" class="grid" aria-live="polite">
+  <!-- cards go here -->
+</div>
+
+<div id="empty" class="empty" style="display:none;margin-top:18px">
+  Belum ada data gallery. Klik <strong>Tambah Data</strong> untuk menambahkan foto atau video kegiatan.
+</div>
+
+  </div>  <!-- Modal -->  <div id="backdrop" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal" id="modal">
+      <h3 id="modalTitle">Tambah Data Galeri</h3>
+      <form id="form">
+        <div class="form-row">
+          <div>
+            <label>Judul</label>
+            <input type="text" id="title" required />
+          </div>
+          <div>
+            <label>Tipe</label>
+            <select id="type">
+              <option value="image">Foto</option>
+              <option value="video">Video</option>
+            </select>
+          </div>
+        </div><div style="margin-top:12px">
+      <label>File (foto / video)</label>
+      <input type="file" id="file" accept="image/*,video/*" required />
+    </div>
+
+    <div style="margin-top:12px">
+      <label>Deskripsi (opsional)</label>
+      <textarea id="desc" placeholder="Keterangan singkat..."></textarea>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn ghost" id="btnCancel">Batal</button>
+      <button type="submit" class="btn" id="btnSave">Simpan</button>
+    </div>
+  </form>
+</div>
+
+  </div>  <script>
+    // Simple gallery manager using localStorage
+    const STORAGE_KEY = 'desaGallery_v1';
+    let items = [];
+    let editId = null;
+
+    // DOM
+    const grid = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+    const btnAdd = document.getElementById('btnAdd');
+    const backdrop = document.getElementById('backdrop');
+    const form = document.getElementById('form');
+    const modalTitle = document.getElementById('modalTitle');
+    const btnCancel = document.getElementById('btnCancel');
+    const fileInput = document.getElementById('file');
+    const titleInput = document.getElementById('title');
+    const typeInput = document.getElementById('type');
+    const descInput = document.getElementById('desc');
+    const btnClearAll = document.getElementById('btnClearAll');
+    const searchInput = document.getElementById('search');
+
+    // Utils
+    const uid = ()=>Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+    function saveToStorage(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
+    function loadFromStorage(){ try{ items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]') }catch(e){ items = [] } }
+
+    function render(filter=''){
+      grid.innerHTML = '';
+      const list = items.filter(i => (i.title + ' ' + (i.desc||'')).toLowerCase().includes(filter.toLowerCase()));
+      if(list.length === 0){ empty.style.display = 'block'; return }
+      empty.style.display = 'none';
+      list.slice().reverse().forEach(item => {
+        const card = document.createElement('article'); card.className='card';
+        const media = document.createElement('div'); media.className='media';
+        if(item.type === 'image'){
+          const img = document.createElement('img'); img.src = item.data; img.alt = item.title; media.appendChild(img);
+        } else {
+          const vid = document.createElement('video'); vid.src = item.data; vid.controls = true; media.appendChild(vid);
+        }
+        card.appendChild(media);
+
+        const meta = document.createElement('div'); meta.className='meta';
+        const left = document.createElement('div');
+        const t = document.createElement('div'); t.className='title'; t.textContent = item.title;
+        const d = document.createElement('div'); d.className='date'; d.textContent = new Date(item.createdAt).toLocaleString();
+        left.appendChild(t); left.appendChild(d);
+        meta.appendChild(left);
+
+        const actions = document.createElement('div'); actions.className='actions';
+
+        const btnEdit = document.createElement('button'); btnEdit.className='icon-btn'; btnEdit.title='Edit'; btnEdit.innerHTML = `<?xml version="1.0" encoding="UTF-8"?><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 21v-3.75L17.81 2.44a2.5 2.5 0 0 1 3.54 0l.21.21a2.5 2.5 0 0 1 0 3.54L6.75 21H3z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        btnEdit.addEventListener('click', ()=>openEdit(item.id));
+        actions.appendChild(btnEdit);
+
+        const btnDelete = document.createElement('button'); btnDelete.className='icon-btn'; btnDelete.title='Hapus Permanen'; btnDelete.innerHTML = `<?xml version="1.0" encoding="UTF-8"?><svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3 6h18M8 6v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V6M10 11v6M14 11v6M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+        btnDelete.addEventListener('click', ()=>deleteItem(item.id));
+        actions.appendChild(btnDelete);
+
+        meta.appendChild(actions);
+        card.appendChild(meta);
+
+        if(item.desc){ const p = document.createElement('div'); p.className='desc'; p.textContent = item.desc; card.appendChild(p); }
+
+        grid.appendChild(card);
+      })
+    }
+
+    function openAdd(){ editId = null; modalTitle.textContent='Tambah Data Galeri'; form.reset(); fileInput.required = true; backdrop.style.display='flex'; }
+    function openEdit(id){ const item = items.find(i=>i.id===id); if(!item) return; editId = id; modalTitle.textContent='Edit Data Galeri'; titleInput.value = item.title; typeInput.value = item.type; descInput.value = item.desc||''; fileInput.required = false; backdrop.style.display='flex'; }
+
+    function closeModal(){ backdrop.style.display='none'; form.reset(); editId = null }
+
+    async function fileToDataUrl(file){ return new Promise((res,rej)=>{
+      const fr = new FileReader(); fr.onload = ()=>res(fr.result); fr.onerror = rej; fr.readAsDataURL(file);
+    }) }
+
+    form.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const title = titleInput.value.trim();
+      const type = typeInput.value;
+      const desc = descInput.value.trim();
+      let dataUrl = null;
+
+      if(editId){ // update
+        const idx = items.findIndex(i=>i.id===editId);
+        if(idx === -1) return closeModal();
+        // if file chosen, replace media
+        if(fileInput.files && fileInput.files.length){ dataUrl = await fileToDataUrl(fileInput.files[0]); items[idx].data = dataUrl; items[idx].type = type; }
+        items[idx].title = title; items[idx].desc = desc;
+        items[idx].updatedAt = Date.now();
+      } else {
+        if(!fileInput.files || !fileInput.files.length){ alert('Pilih file foto atau video terlebih dahulu.'); return }
+        dataUrl = await fileToDataUrl(fileInput.files[0]);
+        const newItem = { id: uid(), title, type, desc, data: dataUrl, createdAt: Date.now(), updatedAt: Date.now() };
+        items.push(newItem);
+      }
+      saveToStorage(); render(searchInput.value);
+      closeModal();
+    })
+
+    btnAdd.addEventListener('click', openAdd);
+    btnCancel.addEventListener('click', closeModal);
+
+    function deleteItem(id){ if(!confirm('Hapus permanen item ini? Tindakan tidak bisa dibatalkan.')) return; items = items.filter(i=>i.id!==id); saveToStorage(); render(searchInput.value); }
+
+    btnClearAll.addEventListener('click', ()=>{
+      if(!confirm('Hapus semua data galeri? Semua file akan dihapus permanen dari penyimpanan browser.')) return;
+      items = []; saveToStorage(); render();
+    })
+
+    // search
+    searchInput.addEventListener('input', ()=>render(searchInput.value));
+
+    // init
+    function init(){ loadFromStorage(); render(); }
+    init();
+
+    // close modal by clicking backdrop
+    backdrop.addEventListener('click', (e)=>{ if(e.target === backdrop) closeModal(); });
+  </script></body>
+</html>
